@@ -530,7 +530,7 @@ void setup(void) {
   // 250 ms to its first SOF (hub status poll + 100 ms debounce + port reset).
   // The USB-Serial-JTAG enumerates in hardware, so left running it appears
   // whenever a host turns up, even hours later (esp32-to-gps issue #10).
-  // Writes cannot stall with no host reading: see setTxTimeoutMs(0) below.
+  // Writes stay short with no host reading: see setTxTimeoutMs() below.
   if (!is_connected_to_USB) {
     is_connected_to_USB = true;
     AddLog(LOG_LEVEL_INFO, PSTR("CMD: No USB host yet, keeping USB CDC for when one appears"));
