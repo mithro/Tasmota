@@ -530,10 +530,11 @@ void setup(void) {
     // 100 ms by default: 2 s per log line, which stalled every web command by
     // 2 s and the main loop for a minute at a time (esp32-to-gps,
     // arduino-esp32 3.3.12). 1 ms (one tick at CONFIG_FREERTOS_HZ 1000) caps
-    // that at about 20 ms per line.
+    // that at about 20 ms per write() call.
     // Not 0: with no timeout write() drops whatever does not fit the ring at
     // once even while the host is reading, and flush() always discards the
     // queue, so a Status 0 typed at the console lost most of its reply.
+    // TasConsoleInput() no longer calls flush() on this console either.
     HWCDCSerial.setTxTimeoutMs(1);
 #endif  // ARDUINO_USB_MODE && SOC_USB_SERIAL_JTAG_SUPPORTED
 #if !ARDUINO_USB_MODE

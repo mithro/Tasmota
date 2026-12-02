@@ -2024,7 +2024,14 @@ void TasConsoleInput(void) {
       }
       console_buffer = "";
       console_buffer_overrun = false;
+#if ARDUINO_USB_MODE && SOC_USB_SERIAL_JTAG_SUPPORTED
+      // No flush() on the USB-Serial-JTAG console: the ISR sends the TX ring
+      // on its own, and HWCDC::flush() empties the ring (and marks the port
+      // disconnected) as soon as the host takes nothing for one TX timeout,
+      // which would cut off the reply just written (arduino-esp32 3.3.12).
+#else
       TasConsole.flush();
+#endif  // ARDUINO_USB_MODE && SOC_USB_SERIAL_JTAG_SUPPORTED
       return;
     }
   }
