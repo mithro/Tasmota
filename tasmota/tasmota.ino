@@ -540,13 +540,18 @@ void setup(void) {
   if (is_connected_to_USB) {
     // TasConsole is already running
 #if ARDUINO_USB_MODE && SOC_USB_SERIAL_JTAG_SUPPORTED
-    // Never block on the console. Plugged in but with no host reading the
+    // Barely block on the console. Plugged in but with no host reading the
     // port (the cable powers the node, nothing has the tty open), the core's
-    // HWCDC::write() retries a full ring 20 times at the TX timeout, 100 ms:
-    // 2 s per log line, which stalled every web command by 2 s and the main
-    // loop for a minute at a time (esp32-to-gps, arduino-esp32 3.3.12).
-    // With no timeout a write that finds the ring full drops what does not fit.
-    HWCDCSerial.setTxTimeoutMs(0);
+    // HWCDC::write() retries a full 256-byte ring 20 times at the TX timeout,
+    // 100 ms by default: 2 s per log line, which stalled every web command by
+    // 2 s and the main loop for a minute at a time (esp32-to-gps,
+    // arduino-esp32 3.3.12). 1 ms (one tick at CONFIG_FREERTOS_HZ 1000) caps
+    // that, with nothing reading, at about 20 ms per write() call.
+    // Not 0: with no timeout write() drops whatever does not fit the ring at
+    // once even while the host is reading, and flush() always discards the
+    // queue, so a Status 0 typed at the console lost most of its reply.
+    // TasConsoleInput() skips flush() on this console for the same reason.
+    HWCDCSerial.setTxTimeoutMs(1);
 #endif  // ARDUINO_USB_MODE && SOC_USB_SERIAL_JTAG_SUPPORTED
 #if !ARDUINO_USB_MODE
     USB.begin();                 // This needs a serial console with DTR/DSR support
